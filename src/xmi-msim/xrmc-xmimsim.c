@@ -170,12 +170,13 @@ G_MODULE_EXPORT int xmi_msim_detector_convolute(double ***Image, double ***Convo
 
 	for (iy = 0 ; iy < NY ; iy++) {
 	  for (ix = 0 ; ix < NX ; ix++) {
-	    for (k = 0 ; k < NBins ; k++) {
-	      abscorrImage[k] = 0.0;
-	    }
 	    for (i = 0 ; i < ModeNum ; i++) {
+	      // xmi_detector_convolute_spectrum modifies its input: calculate
+	      // the sum of the scattering orders again for each order
 	      for (k = 0 ; k < NBins ; k++) {
-		abscorrImage[k] += Image[i*NBins+k][iy][ix];
+		abscorrImage[k] = 0.0;
+		for (j = 0 ; j <= i ; j++)
+		  abscorrImage[k] += Image[j*NBins+k][iy][ix];
 	      }
 	      xmi_detector_convolute_spectrum(inputFPtr, abscorrImage, &channels_conv_temp, options, escape_ratios_def, i);
 	      for (k = 0 ; k < NBins ; k++) {
